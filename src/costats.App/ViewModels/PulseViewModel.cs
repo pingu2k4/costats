@@ -79,6 +79,12 @@ public sealed partial class PulseViewModel : ObservableObject, IObserver<PulseSt
 
     public ObservableCollection<ProviderPulseViewModel> ClaudeProfiles { get; } = new();
 
+    public string FirstTabLabel => Codex.DisplayName;
+
+    public string SecondTabLabel => Claude.DisplayName;
+
+    private bool UseDualCodex => _settings.DualCodexEnabled;
+
     /// <summary>
     /// Returns the currently selected provider based on tab index.
     /// </summary>
@@ -97,15 +103,14 @@ public sealed partial class PulseViewModel : ObservableObject, IObserver<PulseSt
         get
         {
             if (SelectedTabIndex == 0)
-                return "codex";
+                return Codex.ProviderId;
 
             if (SelectedTabIndex == 1)
             {
-                // For multicc, return the first (worst-case) profile's ID for targeted refresh
-                if (IsMulticcActive && ClaudeProfiles.Count > 0)
+                if (!UseDualCodex && IsMulticcActive && ClaudeProfiles.Count > 0)
                     return ClaudeProfiles[0].ProviderId;
 
-                return "claude";
+                return Claude.ProviderId;
             }
 
             return IsCopilotEnabled ? "copilot" : "codex";
@@ -174,6 +179,7 @@ public sealed partial class PulseViewModel : ObservableObject, IObserver<PulseSt
                 // ── Build all data in local variables first (no UI mutations yet) ──
                 var newProviders = new List<ProviderPulseViewModel>();
                 var claudeProfileList = new List<ProviderPulseViewModel>();
+                var customCodexProviders = new List<ProviderPulseViewModel>();
                 ProviderPulseViewModel? newCodex = null;
                 ProviderPulseViewModel? newClaude = null;
                 ProviderPulseViewModel? newCopilot = null;
@@ -201,6 +207,10 @@ public sealed partial class PulseViewModel : ObservableObject, IObserver<PulseSt
                     if (providerId.Equals("codex", StringComparison.OrdinalIgnoreCase))
                     {
                         newCodex = vm;
+                    }
+                    else if (providerId.StartsWith("codex:", StringComparison.OrdinalIgnoreCase))
+                    {
+                        customCodexProviders.Add(vm);
                     }
                     else if (providerId.Equals("claude", StringComparison.OrdinalIgnoreCase))
                     {
@@ -233,10 +243,23 @@ public sealed partial class PulseViewModel : ObservableObject, IObserver<PulseSt
                     }
                 }
 
-                // Sort claude profiles by session utilization descending (worst-first)
                 claudeProfileList.Sort((a, b) => b.SessionProgress.CompareTo(a.SessionProgress));
+                customCodexProviders.Sort((a, b) => string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase));
 
-                var isMulticc = claudeProfileList.Count > 0;
+                if (UseDualCodex)
+                {
+                    if (customCodexProviders.Count > 0)
+                    {
+                        newCodex = customCodexProviders[0];
+                    }
+
+                    if (customCodexProviders.Count > 1)
+                    {
+                        newClaude = customCodexProviders[1];
+                    }
+                }
+
+                var isMulticc = !UseDualCodex && claudeProfileList.Count > 0;
 
                 // Build summary text
                 var summaryText = string.Empty;
@@ -266,6 +289,9 @@ public sealed partial class PulseViewModel : ObservableObject, IObserver<PulseSt
                 if (newCopilot is not null) Copilot = newCopilot;
                 IsMulticcActive = isMulticc;
                 MulticcSummary = summaryText;
+                OnPropertyChanged(nameof(FirstTabLabel));
+                OnPropertyChanged(nameof(SecondTabLabel));
+                OnPropertyChanged(nameof(SelectedProviderId));
 
                 // Multicc aggregate totals
                 if (isMulticc && (totalTodayTokens > 0 || totalWeekTokens > 0))

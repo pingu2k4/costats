@@ -1,3 +1,4 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using costats.Core.Pulse;
 
@@ -125,15 +126,31 @@ public sealed partial class ProviderPulseViewModel : ObservableObject
     [ObservableProperty]
     private string creditsText = "--";
 
+    [ObservableProperty]
+    private bool isCodexProvider;
+
+    [ObservableProperty]
+    private bool isClaudeProvider;
+
+    [ObservableProperty]
+    private bool isCopilotProvider;
+
     public static ProviderPulseViewModel FromReading(ProviderReading reading, string displayNameFallback)
     {
+        var providerId = reading.Usage?.ProviderId ?? displayNameFallback;
         var vm = new ProviderPulseViewModel
         {
-            ProviderId = reading.Usage?.ProviderId ?? displayNameFallback,
-            DisplayName = displayNameFallback,
+            ProviderId = providerId,
+            DisplayName = reading.Identity?.DisplayName ?? displayNameFallback,
             StatusSummary = FormatStatusSummary(reading),
             PlanText = reading.Identity?.Plan ?? "Max"
         };
+
+        vm.IsCodexProvider = providerId.Equals("codex", StringComparison.OrdinalIgnoreCase)
+            || providerId.StartsWith("codex:", StringComparison.OrdinalIgnoreCase);
+        vm.IsClaudeProvider = providerId.Equals("claude", StringComparison.OrdinalIgnoreCase)
+            || providerId.StartsWith("claude:", StringComparison.OrdinalIgnoreCase);
+        vm.IsCopilotProvider = providerId.Equals("copilot", StringComparison.OrdinalIgnoreCase);
 
         PopulateSessionMetrics(vm, reading);
         PopulateWeekMetrics(vm, reading);

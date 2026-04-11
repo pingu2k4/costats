@@ -23,7 +23,6 @@ namespace costats.App
             _settingsWindow = settingsWindow;
             SourceInitialized += OnSourceInitialized;
             MouseLeftButtonDown += OnMouseLeftButtonDown;
-            Deactivated += OnDeactivated;
 
             // Subscribe to ViewModel property changes for dynamic height
             viewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -49,12 +48,6 @@ namespace costats.App
                     // DragMove can throw if called at wrong time
                 }
             }
-        }
-
-        private void OnDeactivated(object? sender, EventArgs e)
-        {
-            // Hide window when it loses focus (like a popup)
-            Hide();
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -87,6 +80,11 @@ namespace costats.App
         private void OnQuitClick(object sender, RoutedEventArgs e)
         {
             System.Windows.Application.Current.Shutdown();
+        }
+
+        private void OnCloseClick(object sender, RoutedEventArgs e)
+        {
+            Hide();
         }
 
         private void OnSettingsClick(object sender, RoutedEventArgs e)

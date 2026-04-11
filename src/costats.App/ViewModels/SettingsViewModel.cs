@@ -52,6 +52,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         multiccProfileNames = _multiccDiscovery?.Profiles.Select(p => p.Name).ToList() ?? [];
         multiccProfileCount = multiccProfileNames.Count;
 
+        dualCodexEnabled = settings.DualCodexEnabled;
+        codexAccountOneName = settings.CodexAccountOne.Name;
+        codexAccountOneAuthPath = settings.CodexAccountOne.AuthFilePath;
+        codexAccountTwoName = settings.CodexAccountTwo.Name;
+        codexAccountTwoAuthPath = settings.CodexAccountTwo.AuthFilePath;
+
         copilotEnabled = settings.CopilotEnabled;
         _ = LoadCopilotTokenStatusAsync();
     }
@@ -85,6 +91,21 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private string multiccRestartMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool dualCodexEnabled;
+
+    [ObservableProperty]
+    private string codexAccountOneName = string.Empty;
+
+    [ObservableProperty]
+    private string codexAccountOneAuthPath = string.Empty;
+
+    [ObservableProperty]
+    private string codexAccountTwoName = string.Empty;
+
+    [ObservableProperty]
+    private string codexAccountTwoAuthPath = string.Empty;
 
     [ObservableProperty]
     private bool copilotEnabled;
@@ -164,6 +185,41 @@ public sealed partial class SettingsViewModel : ObservableObject
         _settings.CopilotEnabled = value;
         _ = SaveSettingsAsync();
         _ = _pulseOrchestrator.RefreshOnceAsync(RefreshTrigger.Silent, CancellationToken.None);
+    }
+
+    partial void OnDualCodexEnabledChanged(bool value)
+    {
+        _settings.DualCodexEnabled = value;
+        MulticcRestartMessage = "Restart required to apply provider changes.";
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnCodexAccountOneNameChanged(string value)
+    {
+        _settings.CodexAccountOne.Name = value;
+        MulticcRestartMessage = "Restart required to apply provider changes.";
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnCodexAccountOneAuthPathChanged(string value)
+    {
+        _settings.CodexAccountOne.AuthFilePath = value;
+        MulticcRestartMessage = "Restart required to apply provider changes.";
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnCodexAccountTwoNameChanged(string value)
+    {
+        _settings.CodexAccountTwo.Name = value;
+        MulticcRestartMessage = "Restart required to apply provider changes.";
+        _ = SaveSettingsAsync();
+    }
+
+    partial void OnCodexAccountTwoAuthPathChanged(string value)
+    {
+        _settings.CodexAccountTwo.AuthFilePath = value;
+        MulticcRestartMessage = "Restart required to apply provider changes.";
+        _ = SaveSettingsAsync();
     }
 
     public async Task SaveCopilotTokenAsync(string token)

@@ -122,12 +122,31 @@ public static class LogDigestor
         return Task.Run(() => DigestCodexLogsCore(since, until, cancellationToken), cancellationToken);
     }
 
+    public static Task<IReadOnlyList<ConsumptionSlice>> DigestCodexLogsAsync(
+        string logDirectory,
+        DateOnly since,
+        DateOnly until,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.Run(() => DigestCodexLogsCore(logDirectory, since, until, cancellationToken), cancellationToken);
+    }
+
     private static IReadOnlyList<ConsumptionSlice> DigestCodexLogsCore(
         DateOnly since,
         DateOnly until,
         CancellationToken cancellationToken)
     {
         var logDir = GetCodexLogDirectory();
+        return DigestCodexLogsCore(logDir, since, until, cancellationToken);
+    }
+
+    private static IReadOnlyList<ConsumptionSlice> DigestCodexLogsCore(
+        string logDir,
+        DateOnly since,
+        DateOnly until,
+        CancellationToken cancellationToken)
+    {
         if (!Directory.Exists(logDir))
             return [];
 

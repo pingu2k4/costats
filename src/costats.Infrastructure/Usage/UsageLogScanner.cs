@@ -18,6 +18,12 @@ internal sealed class UsageLogScanner
         return Task.Run(() => ScanCodexCore(cancellationToken), cancellationToken);
     }
 
+    public Task<UsageLogResult> ScanCodexAsync(string configDir, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.Run(() => ScanCodexCore(configDir, cancellationToken), cancellationToken);
+    }
+
     public Task<UsageLogResult> ScanClaudeAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -32,6 +38,11 @@ internal sealed class UsageLogScanner
 
     private UsageLogResult ScanCodexCore(CancellationToken cancellationToken)
     {
+        return ScanCodexCore(null, cancellationToken);
+    }
+
+    private UsageLogResult ScanCodexCore(string? configDir, CancellationToken cancellationToken)
+    {
         var now = DateTimeOffset.UtcNow;
         var sessionCutoff = now - _sessionWindow;
         var weekCutoff = now - _weeklyWindow;
@@ -44,7 +55,7 @@ internal sealed class UsageLogScanner
         DateTimeOffset? latest = null;
         string? latestSessionId = null;
 
-        foreach (var file in EnumerateCodexFiles(weekCutoff))
+        foreach (var file in EnumerateCodexFiles(configDir, weekCutoff))
         {
             cancellationToken.ThrowIfCancellationRequested();
             using var stream = new FileStream(file, new FileStreamOptions
@@ -410,18 +421,25 @@ internal sealed class UsageLogScanner
         return new UsageLogResult(sessionTokens, weekTokens, latest, sessionStart, null);
     }
 
-    private static IEnumerable<string> EnumerateCodexFiles(DateTimeOffset oldestRelevant)
+    private static IEnumerable<string> EnumerateCodexFiles(string? configDir, DateTimeOffset oldestRelevant)
     {
         var roots = new List<string>();
-        var env = Environment.GetEnvironmentVariable("CODEX_HOME");
-        if (!string.IsNullOrWhiteSpace(env))
+        if (!string.IsNullOrWhiteSpace(configDir))
         {
-            roots.Add(Path.Combine(env.Trim(), "sessions"));
+            roots.Add(Path.Combine(configDir.Trim(), "sessions"));
         }
         else
         {
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            roots.Add(Path.Combine(home, ".codex", "sessions"));
+            var env = Environment.GetEnvironmentVariable("CODEX_HOME");
+            if (!string.IsNullOrWhiteSpace(env))
+            {
+                roots.Add(Path.Combine(env.Trim(), "sessions"));
+            }
+            else
+            {
+                var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                roots.Add(Path.Combine(home, ".codex", "sessions"));
+            }
         }
 
         var archived = roots

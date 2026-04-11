@@ -243,12 +243,13 @@ namespace costats.App
                     services.AddSingleton<ISourceSelector, SourceSelector>();
                     services.AddSingleton<CopilotUsageFetcher>();
                     services.AddSingleton<ISignalSource, CodexLogSource>();
+                    services.AddSingleton<ISignalSource>(new ConfigurableCodexAccountSource(settings, 1));
+                    services.AddSingleton<ISignalSource>(new ConfigurableCodexAccountSource(settings, 2));
                     services.AddSingleton<ISignalSource, CopilotPersonalSource>();
-                    // Multicc integration: conditionally register per-profile or default Claude source
                     services.AddSingleton<MulticcConfigReader>();
 
                     var tempReader = new MulticcConfigReader(
-                        Microsoft.Extensions.Logging.Abstractions.NullLogger<MulticcConfigReader>.Instance);
+                        NullLogger<MulticcConfigReader>.Instance);
                     var discovery = new MulticcDiscoveryService(tempReader, settings.MulticcConfigPath);
 
                     services.AddSingleton<IMulticcDiscovery>(discovery);
@@ -257,7 +258,6 @@ namespace costats.App
                     {
                         if (settings.MulticcSelectedProfile is not null)
                         {
-                            // Single-profile mode: register one source for the selected profile
                             var selected = discovery.Profiles
                                 .FirstOrDefault(p => p.Name.Equals(settings.MulticcSelectedProfile, StringComparison.OrdinalIgnoreCase));
 
@@ -267,13 +267,11 @@ namespace costats.App
                             }
                             else
                             {
-                                // Fallback to default Claude source if selected profile not found
                                 services.AddSingleton<ISignalSource, ClaudeLogSource>();
                             }
                         }
                         else
                         {
-                            // Stacked mode: register one source per profile
                             foreach (var profile in discovery.Profiles)
                             {
                                 services.AddSingleton<ISignalSource>(new MulticcClaudeLogSource(profile));
@@ -282,7 +280,6 @@ namespace costats.App
                     }
                     else
                     {
-                        // No multicc or disabled: use default Claude source
                         services.AddSingleton<ISignalSource, ClaudeLogSource>();
                     }
                     services.AddSingleton<IPulseSnapshotWriter, JsonPulseSnapshotWriter>();

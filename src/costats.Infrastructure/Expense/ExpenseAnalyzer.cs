@@ -45,6 +45,15 @@ public sealed class ExpenseAnalyzer
         return BuildDigest(slices, today, DefaultWindowDays);
     }
 
+    public async Task<ConsumptionDigest> AnalyzeCodexAsync(string logDirectory, CancellationToken cancellationToken = default)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var windowStart = today.AddDays(-(DefaultWindowDays - 1));
+
+        var slices = await LogDigestor.DigestCodexLogsAsync(logDirectory, windowStart, today, cancellationToken).ConfigureAwait(false);
+        return BuildDigest(slices, today, DefaultWindowDays);
+    }
+
     private static ConsumptionDigest BuildDigest(
         IReadOnlyList<ConsumptionSlice> slices,
         DateOnly today,

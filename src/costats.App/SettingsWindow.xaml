@@ -22,14 +22,13 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- Light color palette with WCAG AA contrast -->
-        <Color x:Key="BgColor">#F5F3FA</Color>
-        <Color x:Key="TextPrimary">#1E1B2E</Color>
-        <Color x:Key="TextSecondary">#3D3A52</Color>
-        <Color x:Key="TextMuted">#5C5975</Color>
-        <Color x:Key="TextFaint">#6E6B86</Color>
-        <Color x:Key="DividerColor">#D5D2E4</Color>
-        <Color x:Key="AccentColor">#6366F1</Color>
+        <Color x:Key="BgColor">#10161D</Color>
+        <Color x:Key="TextPrimary">#E6EEF7</Color>
+        <Color x:Key="TextSecondary">#B4C0CC</Color>
+        <Color x:Key="TextMuted">#8594A3</Color>
+        <Color x:Key="TextFaint">#647180</Color>
+        <Color x:Key="DividerColor">#22303C</Color>
+        <Color x:Key="AccentColor">#58E6C5</Color>
 
         <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimary}" />
         <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}" />
@@ -37,16 +36,108 @@
         <SolidColorBrush x:Key="TextFaintBrush" Color="{StaticResource TextFaint}" />
         <SolidColorBrush x:Key="DividerBrush" Color="{StaticResource DividerColor}" />
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+        <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}" />
 
         <!-- ComboBox Style -->
         <Style x:Key="SettingsComboBox" TargetType="ComboBox">
-            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Background" Value="#15202A" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="12,8" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="ComboBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="32" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Grid.Column="0"
+                                                      Margin="12,0,0,0"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Left"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+                                    <Border Grid.Column="1" Background="#1E2B36" CornerRadius="0,8,8,0">
+                                        <Path Data="M 0 0 L 4 4 L 8 0"
+                                              Stroke="{StaticResource TextSecondaryBrush}"
+                                              StrokeThickness="1.5"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   PopupAnimation="Fade">
+                                <Border Margin="0,4,0,0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Background="#15202A"
+                                        BorderBrush="{StaticResource DividerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                    <ScrollViewer>
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="ComboBorder" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="#15202A" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#1E2B36" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#223542" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#15202A" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
         </Style>
 
         <!-- CheckBox Style -->
@@ -59,7 +150,7 @@
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Border x:Name="CheckBorder" Width="20" Height="20" CornerRadius="4"
-                                    Background="#FFFFFF" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
+                                    Background="#15202A" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
                                     VerticalAlignment="Center">
                                 <Path x:Name="CheckMark" Data="M3,7 L7,11 L13,3" Stroke="White" StrokeThickness="2"
                                       Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -84,7 +175,7 @@
 
         <!-- Button Style -->
         <Style x:Key="SettingsButton" TargetType="Button">
-            <Setter Property="Background" Value="#0A000000" />
+            <Setter Property="Background" Value="#16212B" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
             <Setter Property="BorderThickness" Value="1" />
@@ -102,10 +193,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#14000000" />
+                                <Setter TargetName="border" Property="Background" Value="#1E2B36" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#1E000000" />
+                                <Setter TargetName="border" Property="Background" Value="#263542" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -114,8 +205,8 @@
         </Style>
     </Window.Resources>
 
-    <Border CornerRadius="16" BorderBrush="#30A0A0C0" BorderThickness="1"
-            Background="#F5F3FA">
+    <Border CornerRadius="16" BorderBrush="#2A3442" BorderThickness="1"
+            Background="{StaticResource BgBrush}">
         <Grid Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -167,6 +258,33 @@
                 </DockPanel>
                 <TextBlock Text="How often costats polls for usage data in the background."
                            FontSize="11" Foreground="{StaticResource TextFaintBrush}" Margin="0,0,0,0" />
+
+                <!-- Divider -->
+                <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,16,0,16" />
+
+                <!-- Codex Section -->
+                <TextBlock Text="CODEX" FontSize="10" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,12" />
+
+                <CheckBox IsChecked="{Binding DualCodexEnabled}" Style="{StaticResource SettingsCheckBox}" Margin="0,0,0,6">
+                    <TextBlock Text="Use two Codex accounts" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                </CheckBox>
+                <TextBlock Text="When enabled, the main widget uses two auth.json files instead of the default Codex and Claude providers."
+                           FontSize="11" Foreground="{StaticResource TextFaintBrush}" Margin="30,0,0,12" TextWrapping="Wrap" />
+
+                <TextBlock Text="First account name" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBox Text="{Binding CodexAccountOneName, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SettingsTextBox}" Margin="0,6,0,8" />
+                <TextBlock Text="First account auth file" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBox Text="{Binding CodexAccountOneAuthPath, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SettingsTextBox}" Margin="0,6,0,12" />
+
+                <TextBlock Text="Second account name" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBox Text="{Binding CodexAccountTwoName, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SettingsTextBox}" Margin="0,6,0,8" />
+                <TextBlock Text="Second account auth file" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBox Text="{Binding CodexAccountTwoAuthPath, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SettingsTextBox}" Margin="0,6,0,0" />
 
                 <!-- Divider -->
                 <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,16,0,16" />
