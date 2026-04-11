@@ -43,7 +43,13 @@ function Get-DefaultVersion {
     $propertyGroups = @($props.Project.PropertyGroup)
     foreach ($group in $propertyGroups) {
         if ($group.VersionPrefix) {
-            $candidate = [string]$group.VersionPrefix
+            $candidateNode = $group.VersionPrefix
+            $candidate = if ($candidateNode -is [System.Array]) {
+                [string]$candidateNode[0].InnerText
+            }
+            else {
+                [string]$candidateNode.InnerText
+            }
             if (-not [string]::IsNullOrWhiteSpace($candidate)) {
                 return $candidate.Trim()
             }
